@@ -741,6 +741,18 @@ pub struct MacPkgConfig {
     pub install_location: Option<String>,
 }
 
+/// Config for SignPath windows signing
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct SignPathWindowsSignConfig {
+    /// The project slug (e.g. "myproject")
+    pub project_slug: String,
+    /// The signing policy slug (e.g. "release-signing")
+    pub signing_policy_slug: String,
+    /// The organization ID (e.g. "my-org")
+    pub organization_id: String,
+}
+
 /// Packages to install before build from the system package manager
 #[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct SystemDependencies {

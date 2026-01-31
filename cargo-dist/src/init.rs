@@ -527,6 +527,7 @@ fn get_new_dist_metadata(
             pr_run_mode: None,
             allow_dirty: None,
             ssldotcom_windows_sign: None,
+            signpath_windows_sign: None,
             macos_sign: None,
             github_attestations: None,
             github_attestations_filters: None,
@@ -1059,6 +1060,7 @@ fn apply_dist_to_metadata(metadata: &mut toml_edit::Item, meta: &DistMetadata) {
         system_dependencies: _,
         github_build_setup: _,
         binaries: _,
+        signpath_windows_sign: _,
     } = &meta;
 
     // Forcibly inline the default install_path if not specified,

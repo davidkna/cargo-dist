@@ -24,7 +24,7 @@ use crate::{
     config::{
         v1::{ci::github::GithubCiConfig, publishers::PublisherConfig},
         DependencyKind, GithubPermission, GithubPermissionMap, GithubReleasePhase, HostingStyle,
-        JinjaGithubRepoPair, JobStyle, ProductionMode, PublishStyle, SystemDependencies,
+        JinjaGithubRepoPair, JobStyle, ProductionMode, PublishStyle, SignPathWindowsSignConfig, SystemDependencies,
     },
     errors::DistResult,
     platform::{github_runners::target_for_github_runner_or_default, targets},
@@ -90,6 +90,8 @@ pub struct GithubCiInfo {
     pub post_announce_jobs: Vec<GithubCiJob>,
     /// \[unstable\] whether to add ssl.com windows binary signing
     pub ssldotcom_windows_sign: Option<ProductionMode>,
+    /// Whether to sign windows binaries with SignPath
+    pub signpath_windows_sign: Option<SignPathWindowsSignConfig>,
     /// Whether to enable macOS codesigning
     pub macos_sign: bool,
     /// what hosting provider we're using
@@ -221,6 +223,7 @@ impl GithubCiInfo {
         let dispatch_releases = ci_config.dispatch_releases;
         let release_branch = ci_config.release_branch.clone();
         let ssldotcom_windows_sign = dist.config.builds.ssldotcom_windows_sign.clone();
+        let signpath_windows_sign = dist.config.builds.signpath_windows_sign.clone();
         let macos_sign = dist.config.builds.macos_sign;
         let tag_namespace = ci_config.tag_namespace.clone();
         let pr_run_mode = ci_config.pr_run_mode;
@@ -370,6 +373,7 @@ impl GithubCiInfo {
             ("actions/upload-artifact", "v6"),
             ("actions/download-artifact", "v7"),
             ("actions/attest-build-provenance", "v3"),
+            ("signpath/github-action-submit-signing-request", "v2"),
             ("swatinem/rust-cache", "v2"),
             ("actions/setup-node", "v6"),
         ];
@@ -408,6 +412,7 @@ impl GithubCiInfo {
             pr_run_mode,
             global_task,
             ssldotcom_windows_sign,
+            signpath_windows_sign,
             macos_sign,
             hosting_providers,
             root_permissions,

@@ -339,6 +339,41 @@ jobs:
           echo "EOF" >> "$GITHUB_OUTPUT"
 
           cp dist-manifest.json "$BUILD_MANIFEST_NAME"
+    {{%- if signpath_windows_sign %}}
+      - name: "Sign | Upload unsigned artifacts [Windows]"
+        if: runner.os == 'Windows'
+        id: unsigned-artifacts
+        uses: {{{ actions["actions/upload-artifact"] | safe }}}
+        with:
+          name: unsigned-${{ join(matrix.targets, '_') }}
+          path: |
+            target/distrib/*.exe
+            target/distrib/*.msi
+      - name: "Sign | SignPath [Windows]"
+        if: runner.os == 'Windows'
+        uses: {{{ actions["signpath/github-action-submit-signing-request"] | safe }}}
+        with:
+          api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
+          organization-id: '{{{ signpath_windows_sign["organization-id"] | safe }}}'
+          project-slug: '{{{ signpath_windows_sign["project-slug"] | safe }}}'
+          signing-policy-slug: '{{{ signpath_windows_sign["signing-policy-slug"] | safe }}}'
+          github-artifact-id: '${{ steps.unsigned-artifacts.outputs.artifact-id }}'
+          wait-for-completion: true
+          output-artifact-directory: 'target/distrib/signed/'
+      - name: "Sign | Verify and replace signed artifacts [Windows]"
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          signed_dir="target/distrib/signed/"
+          if [ ! -d "$signed_dir" ] || [ -z "$(ls "$signed_dir" 2>/dev/null)" ]; then
+            echo "::error::SignPath signing failed: no signed artifacts found in $signed_dir"
+            exit 1
+          fi
+          echo "Signed artifacts:"
+          ls -la "$signed_dir"
+          cp -f "$signed_dir"/* target/distrib/
+          rm -rf "$signed_dir"
+    {{%- endif %}}
       - name: "Upload artifacts"
         uses: {{{actions["actions/upload-artifact"] | safe }}}
         with:
